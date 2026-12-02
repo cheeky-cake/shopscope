@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ShopScope — Shopify × Etsy 売上分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f6f3;
+    --surface:#ffffff;
+    --surface-2:#edf1ec;
+    --ink:#182420;
+    --muted:#5b6b62;
+    --line:#d9e0d8;
+    --accent:#0b6e4f;
+    --accent-ink:#ffffff;
+    --accent-soft:#e2f0e8;
+    --shopify:#008060;
+    --etsy:#e05a1c;
+    --warn-bg:#fdf3e3;
+    --warn-ink:#8a5a12;
+    --shadow:0 1px 2px rgba(24,36,32,.06),0 8px 24px rgba(24,36,32,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1411;
+      --surface:#171e19;
+      --surface-2:#1f2922;
+      --ink:#e7efe8;
+      --muted:#9db1a2;
+      --line:#2b3a2f;
+      --accent:#2fae83;
+      --accent-ink:#0c1712;
+      --accent-soft:#1d2f26;
+      --shopify:#3ec79f;
+      --etsy:#f08a54;
+      --warn-bg:#2e2413;
+      --warn-ink:#e8c284;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.65;font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.3;margin:0}
+  a{color:var(--accent)}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;gap:20px;padding:12px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:1.25rem;color:var(--ink);text-decoration:none}
+  .brand svg{flex:none}
+  .nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;
+    padding:8px 12px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center;
+  }
+  .nav-links a:hover{color:var(--ink);background:var(--surface-2)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 30px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+  .hero h1{font-size:clamp(1.9rem,4.5vw,2.9rem);font-weight:900;letter-spacing:.01em}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;margin:18px 0 26px;max-width:34em}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font:inherit;font-weight:700;font-size:.95rem;
+    padding:10px 20px;border-radius:10px;min-height:44px;text-decoration:none;
+  }
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.small{padding:6px 14px;min-height:38px;font-size:.88rem}
+  .hero-note{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hero-visual{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;
+  }
+  .hero-visual h3{font-size:.85rem;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .mini-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .mini-row:last-child{border-bottom:none}
+  .mini-row .name{font-weight:700;font-size:.95rem}
+  .mini-row .val{font-variant-numeric:tabular-nums;font-weight:900;font-size:1.15rem}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .dot.s{background:var(--shopify)} .dot.e{background:var(--etsy)}
+
+  /* ---------- sections ---------- */
+  section.block{padding:38px 0}
+  .sec-head{margin-bottom:20px}
+  .sec-head h2{font-size:1.55rem;font-weight:900}
+  .sec-head p{color:var(--muted);margin:8px 0 0;max-width:46em}
+
+  /* ---------- dashboard ---------- */
+  .toolbar{
+    display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;box-shadow:var(--shadow);
+  }
+  .seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+  .seg button{
+    border:none;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.88rem;
+    padding:6px 14px;border-radius:8px;cursor:pointer;min-height:36px;
+  }
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  .toolbar .spacer{flex:1}
+  .file-input{
+    font:inherit;font-size:.85rem;color:var(--muted);max-width:250px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:4px 8px 4px 4px;min-height:42px;cursor:pointer;
+  }
+  .file-input::file-selector-button{
+    font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:8px;
+    padding:9px 16px;margin-right:10px;min-height:36px;
+  }
+  .file-input::file-selector-button:hover{filter:brightness(1.08)}
+  .dataset-bar{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 2px 0;font-size:.88rem;color:var(--muted);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.8rem;
+    background:var(--warn-bg);color:var(--warn-ink);border-radius:999px;padding:4px 12px;min-height:28px;
+  }
+  .badge.real{background:var(--accent-soft);color:var(--accent)}
+  .link-btn{background:none;border:none;color:var(--accent);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;padding:6px 8px;min-height:36px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .kpi .label{font-size:.82rem;color:var(--muted);font-weight:700}
+  .kpi .value{font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums;margin-top:4px;line-height:1.2}
+  .kpi .sub{font-size:.82rem;color:var(--muted);margin-top:4px}
+  .kpi .sub b{color:var(--ink)}
+
+  .grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h3{font-size:1rem;font-weight:900;margin-bottom:4px}
+  .card .hint{font-size:.83rem;color:var(--muted);margin:0 0 14px}
+  .chart-box{width:100%}
+  .chart-box svg{width:100%;height:auto;display:block}
+  .axis-label{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .bar-val{font-size:10px;fill:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+  .donut-flex{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .legend{list-style:none;margin:0;padding:0;font-size:.92rem;min-width:0}
+  .legend li{padding:6px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .legend .amt{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums;padding-left:18px}
+  .legend .pct{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+  .insights{list-style:none;margin:0;padding:0}
+  .insights li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+  .insights li:last-child{border-bottom:none}
+  .insights b{font-variant-numeric:tabular-nums}
+
+  table.rank{width:100%;border-collapse:collapse;font-size:.93rem}
+  table.rank th,table.rank td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  table.rank th{font-size:.8rem;color:var(--muted);font-weight:700}
+  table.rank td.num,table.rank th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.rank tr:last-child td{border-bottom:none}
+  .rank-no{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--surface-2);align-items:center;justify-content:center;font-weight:900;font-size:.82rem}
+  .chan-tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff}
+  .chan-tag.s{background:var(--shopify)} .chan-tag.e{background:var(--etsy)}
+  @media (prefers-color-scheme: dark){ .chan-tag{color:#101613} }
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+
+  /* ---------- guide / steps ---------- */
+  .cards-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .guide-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .guide-card h3{font-size:1.1rem;display:flex;align-items:center;gap:10px}
+  .guide-card ol{margin:14px 0 0;padding-left:1.3em}
+  .guide-card li{padding:5px 0;font-size:.94rem}
+  .guide-card code{background:var(--surface-2);border-radius:5px;padding:1px 6px;font-size:.85em}
+  .steps-note{margin-top:14px;background:var(--accent-soft);border-radius:var(--radius);padding:16px 20px;font-size:.93rem}
+  .fmt-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}
+  .fmt-table th,.fmt-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .fmt-table th{color:var(--muted);font-size:.8rem}
+  .fmt-table code{background:var(--surface-2);border-radius:5px;padding:1px 6px;font-size:.85em;white-space:nowrap}
+
+  /* ---------- plans ---------- */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .plan.pro{border-color:var(--accent)}
+  .plan h3{font-size:1.05rem}
+  .plan .price{font-size:1.9rem;font-weight:900;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+  .plan .price span{font-size:.9rem;color:var(--muted);font-weight:500}
+  .plan ul{margin:12px 0 0;padding-left:1.2em;font-size:.93rem}
+  .plan li{padding:3px 0}
+  .soon{font-size:.75rem;font-weight:700;background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+
+  footer.site{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;color:var(--muted);font-size:.87rem}
+  footer.site .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-size:.9rem;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+    .cards-2,.plans{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:560px){
+    .nav-links a{padding:8px 8px;font-size:.84rem}
+    .hero{padding:34px 0 20px}
+    table.rank thead{display:none}
+    table.rank,table.rank tbody,table.rank tr,table.rank td{display:block;width:100%}
+    table.rank tr{padding:10px 0;border-bottom:1px solid var(--line)}
+    table.rank td{border-bottom:none;padding:3px 8px}
+    table.rank td.num{text-align:left}
+    table.rank td.num::before{content:attr(data-l);color:var(--muted);font-size:.8rem;margin-right:8px}
+    .fmt-table,.fmt-table tbody,.fmt-table tr,.fmt-table td{display:block;width:100%}
+    .fmt-table thead{display:none}
+    .fmt-table tr{padding:8px 0;border-bottom:1px solid var(--line)}
+    .fmt-table td{border-bottom:none;padding:3px 8px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .toast{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="ShopScope トップへ">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="#0b6e4f" stroke-width="3.4"/><line x1="20.5" y1="20.5" x2="28" y2="28" stroke="#e05a1c" stroke-width="3.6" stroke-linecap="round"/><rect x="9.5" y="15.5" width="3" height="5" rx="1" fill="#0b6e4f"/><rect x="14" y="12" width="3" height="8" rx="1" fill="#0b6e4f"/></svg>
+      ShopScope
+    </a>
+    <nav class="nav-links" aria-label="ページ内メニュー">
+      <a href="#dashboard">分析画面</a>
+      <a href="#howto">使い方</a>
+      <a href="#connect">API接続ガイド</a>
+      <a href="#plans">料金プラン</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===== Hero ===== -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>ShopifyとEtsyの売上を、<span class="hl">ひとつの画面</span>で見る。</h1>
+        <p class="lead">2つのストアを行き来して数字を合わせる作業は、もう終わりにしましょう。ShopScopeは、ShopifyとEtsyの注文データをまとめて、売上・注文件数・売れ筋商品を自動で集計する分析ツールです。</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#dashboard">分析画面を開く</a>
+          <button class="btn" type="button" id="heroSampleBtn">サンプルデータで試す</button>
+        </div>
+        <p class="hero-note">いま開けるこの版では、各ストアから書き出したCSVファイルを読み込んで分析できます。読み込んだデータはこのブラウザの中だけで処理され、外部に送信されることはありません。</p>
+      </div>
+      <div class="hero-visual" aria-label="チャネル別売上のイメージ">
+        <h3>チャネル別売上（サンプル表示中）</h3>
+        <div class="mini-row"><span class="name"><span class="dot s"></span>Shopify</span><span class="val" id="miniShopify">—</span></div>
+        <div class="mini-row"><span class="name"><span class="dot e"></span>Etsy</span><span class="val" id="miniEtsy">—</span></div>
+        <div class="mini-row"><span class="name">合計</span><span class="val" id="miniTotal">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Dashboard ===== -->
+  <section class="block" id="dashboard">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>分析画面</h2>
+        <p>期間とチャネルを選ぶと、下の数字・グラフ・ランキングがすべて連動して変わります。自分のストアで試すには、Shopify / Etsy の管理画面から注文CSVを書き出して読み込んでください（形式は<a href="#howto">使い方</a>にあります）。</p>
+      </div>
+
+      <div class="toolbar" role="group" aria-label="表示の切り替え">
+        <div class="seg" id="periodSeg" aria-label="期間">
+          <button type="button" data-period="all" aria-pressed="true">全期間</button>
+          <button type="button" data-period="30" aria-pressed="false">30日</button>
+          <button type="button" data-period="7" aria-pressed="false">7日</button>
+        </div>
+        <div class="seg" id="channelSeg" aria-label="チャネル">
+          <button type="button" data-channel="all" aria-pressed="true">両方</button>
+          <button type="button" data-channel="Shopify" aria-pressed="false">Shopify</button>
+          <button type="button" data-channel="Etsy" aria-pressed="false">Etsy</button>
+        </div>
+        <div class="spacer"></div>
+        <input type="file" id="csvInput" class="file-input" accept=".csv,text/csv" aria-label="CSVファイルを読み込む（ボタンでファイルを選択）" />
+      </div>
+
+      <div class="dataset-bar">
+        <span class="badge" id="datasetBadge">サンプルデータ表示中</span>
+        <span id="datasetInfo">—</span>
+        <button class="link-btn" type="button" id="resetSampleBtn">サンプルに戻す</button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="label">総売上</div><div class="value" id="kpiRevenue">—</div><div class="sub" id="kpiRevenueSub">—</div></div>
+        <div class="kpi"><div class="label">注文件数</div><div class="value" id="kpiOrders">—</div><div class="sub" id="kpiOrdersSub">—</div></div>
+        <div class="kpi"><div class="label">平均注文額</div><div class="value" id="kpiAov">—</div><div class="sub">1注文あたりの平均</div></div>
+        <div class="kpi"><div class="label">販売した商品数</div><div class="value" id="kpiProducts">—</div><div class="sub" id="kpiQtySub">—</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>日別売上</h3>
+          <p class="hint" id="chartHint">—</p>
+          <div class="chart-box" id="dailyChart"></div>
+        </div>
+        <div class="card">
+          <h3>チャネル別シェア</h3>
+          <p class="hint">売上の内訳です。</p>
+          <div class="donut-flex">
+            <div id="donutChart"></div>
+            <ul class="legend" id="channelLegend" style="flex:1;min-width:180px"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>商品ランキング（売上順・上位10件）</h3>
+          <p class="hint">どの商品が売上を作っているかが分かります。</p>
+          <div id="rankWrap"></div>
+        </div>
+        <div class="card">
+          <h3>読み取れたポイント</h3>
+          <p class="hint">表示中のデータから自動で計算しています。</p>
+          <ul class="insights" id="insights"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== How to ===== -->
+  <section class="block" id="howto">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>使い方 — CSVの書き出し方</h2>
+        <p>APIキーは不要です。各ストアの管理画面から注文データをCSVで書き出して、上の「CSVを読み込む」ボタンで選ぶだけです。ShopifyとEtsy、両方のファイルを1つずつ読み込むと合算されます。</p>
+      </div>
+      <div class="cards-2">
+        <div class="guide-card">
+          <h3><span class="dot s"></span>Shopify</h3>
+          <ol>
+            <li>管理画面で「注文管理」を開く</li>
+            <li>右上の「エクスポート」を押す</li>
+            <li>期間を選んでCSVをダウンロード</li>
+            <li>ShopScopeでそのファイルを読み込む</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h3><span class="dot e"></span>Etsy</h3>
+          <ol>
+            <li>Shop Managerで「Settings → Options」を開く</li>
+            <li>「Download Data」タブを選ぶ</li>
+            <li>「Orders」で月を選んでCSVをダウンロード</li>
+            <li>ShopScopeでそのファイルを読み込む</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>読み込めるCSVの列</h3>
+        <p class="hint">Shopify / Etsy の標準の書き出し形式はそのまま読めます。自作のCSVでも、次の列があれば読み込めます。</p>
+        <table class="fmt-table">
+          <thead><tr><th>内容</th><th>認識する列名の例</th><th>必須</th></tr></thead>
+          <tbody>
+            <tr><td>日付</td><td><code>Created at</code> / <code>Sale Date</code> / <code>日付</code></td><td>必須</td></tr>
+            <tr><td>商品名</td><td><code>Lineitem name</code> / <code>Item Name</code> / <code>商品名</code></td><td>必須</td></tr>
+            <tr><td>数量</td><td><code>Lineitem quantity</code> / <code>Quantity</code> / <code>数量</code></td><td>任意（なければ1）</td></tr>
+            <tr><td>金額</td><td><code>Lineitem price</code> / <code>Price</code> / <code>金額</code>（単価×数量で計算）</td><td>必須</td></tr>
+            <tr><td>チャネル</td><td><code>Channel</code> / <code>チャネル</code>（Shopify / Etsy）</td><td>任意（ファイル名や列の形から自動判定）</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:14px 0 0"><button class="btn small" type="button" id="templateBtn">テンプレートCSVをダウンロード</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Connect guide ===== -->
+  <section class="block" id="connect">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>API接続ガイド（自動連携）</h2>
+        <p>CSVの読み込みに慣れたら、次はAPIで自動連携できます。ストアとShopScopeを一度つなげば、売上データが自動で取り込まれるようになります。接続に必要なものは次の通りです。</p>
+      </div>
+      <div class="cards-2">
+        <div class="guide-card">
+          <h3><span class="dot s"></span>Shopify とつなぐ</h3>
+          <ol>
+            <li>管理画面「設定 → アプリと販売チャネル → アプリを開発」でカスタムアプリを作成</li>
+            <li>Admin APIの権限で <code>read_orders</code>（注文の読み取り）を許可</li>
+            <li>発行されたAPIアクセストークンをShopScopeの接続画面に入力</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h3><span class="dot e"></span>Etsy とつなぐ</h3>
+          <ol>
+            <li>Etsy Developersでアプリを登録し、API Keyを取得</li>
+            <li>ショップの認可（OAuth）でShopScopeに読み取りを許可</li>
+            <li>接続画面でショップ名を選んで連携を完了</li>
+          </ol>
+        </div>
+      </div>
+      <div class="steps-note">
+        自動連携は、ストアのAPIキーを安全に預かるサーバー側の仕組みとセットで提供します。このページ（無料サーバーで公開する静的版）ではCSV分析が使えます。自動連携版の提供が始まったら、このページでお知らせします。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Plans ===== -->
+  <section class="block" id="plans">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>料金プラン</h2>
+        <p>まずは無料で、自分のストアの数字を見ることから始められます。</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>フリー</h3>
+          <div class="price">¥0 <span>/ ずっと無料</span></div>
+          <ul>
+            <li>CSV読み込みによる売上分析（このページ）</li>
+            <li>Shopify / Etsy の合算表示</li>
+            <li>商品ランキング・チャネル別シェア</li>
+            <li>期間フィルタ（7日 / 30日 / 全期間）</li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <h3>プロ<span class="soon">提供準備中</span></h3>
+          <div class="price">未定 <span>/ 月</span></div>
+          <ul>
+            <li>API自動連携（CSV書き出しが不要に）</li>
+            <li>複数ストアの同時接続</li>
+            <li>週次レポートの自動作成</li>
+            <li>前月比・前年比の比較表示</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>ShopScope — Shopify × Etsy 売上分析ツール</span>
+    <span>データはお使いのブラウザ内でのみ処理されます</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ state ============ */
+  var state = {
+    rows: [],            // {date:Date, channel:'Shopify'|'Etsy', product:string, qty:number, revenue:number, orderId:string}
+    datasetName: "サンプル",
+    isSample: true,
+    period: "all",       // all | 30 | 7
+    channel: "all"       // all | Shopify | Etsy
+  };
+
+  var fmtJPY = function(n){
+    return "¥" + Math.round(n).toLocaleString("ja-JP");
+  };
+  var fmtNum = function(n){ return Math.round(n).toLocaleString("ja-JP"); };
+
+  /* ============ sample data (deterministic) ============ */
+  function mulberry(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function buildSample(){
+    var rnd = mulberry(20261130);
+    var products = [
+      {name:"手編みニット帽（ベージュ）", price:4800, ch:"Shopify", w:9},
+      {name:"手編みニット帽（チャコール）", price:4800, ch:"Shopify", w:6},
+      {name:"あみぐるみ うさぎ", price:3600, ch:"Etsy", w:10},
+      {name:"あみぐるみ くま", price:3900, ch:"Etsy", w:7},
+      {name:"コットン糸のブランケット", price:12800, ch:"Shopify", w:4},
+      {name:"ベビーブランケット（パステル）", price:8900, ch:"Etsy", w:5},
+      {name:"編み図PDF：ニット帽", price:1200, ch:"Etsy", w:12},
+      {name:"編み図PDF：あみぐるみ基礎", price:1500, ch:"Shopify", w:8},
+      {name:"ハンドウォーマー", price:3200, ch:"Shopify", w:6},
+      {name:"モチーフ編みポーチ", price:2800, ch:"Etsy", w:7}
+    ];
+    var totalW = products.reduce(function(s,p){return s+p.w;},0);
+    var rows = [];
+    var today = new Date(); today.setHours(0,0,0,0);
+    var orderSeq = 1000;
+    for (var d = 59; d >= 0; d--){
+      var date = new Date(today.getTime() - d*86400000);
+      var dow = date.getDay();
+      var base = (dow===0||dow===6) ? 7 : 4.5;         // weekends busier
+      var trend = 1 + (59-d)*0.006;                     // gentle growth
+      var count = Math.max(0, Math.round(base*trend + (rnd()*4-1.4)));
+      for (var i=0;i<count;i++){
+        var r = rnd()*totalW, acc=0, p=products[0];
+        for (var j=0;j<products.length;j++){ acc+=products[j].w; if (r<=acc){ p=products[j]; break; } }
+        var qty = rnd() < 0.16 ? 2 : 1;
+        orderSeq++;
+        rows.push({
+          date:new Date(date.getTime()),
+          channel:p.ch,
+          product:p.name,
+          qty:qty,
+          revenue:p.price*qty,
+          orderId:p.ch+"-"+orderSeq
+        });
+      }
+    }
+    return rows;
+  }
+
+  /* ============ CSV parsing ============ */
+  function parseCSV(text){
+    var out=[], row=[], cell="", inQ=false, i, c;
+    for (i=0;i<text.length;i++){
+      c=text[i];
+      if (inQ){
+        if (c==='"'){
+          if (text[i+1]==='"'){ cell+='"'; i++; } else { inQ=false; }
+        } else { cell+=c; }
+      } else {
+        if (c==='"'){ inQ=true; }
+        else if (c===','){ row.push(cell); cell=""; }
+        else if (c==='\n'){ row.push(cell); out.push(row); row=[]; cell=""; }
+        else if (c==='\r'){ /* skip */ }
+        else { cell+=c; }
+      }
+    }
+    if (cell.length>0 || row.length>0){ row.push(cell); out.push(row); }
+    return out.filter(function(r){ return r.length>1 || (r.length===1 && r[0].trim()!==""); });
+  }
+
+  function findCol(headers, patterns){
+    for (var p=0;p<patterns.length;p++){
+      for (var h=0;h<headers.length;h++){
+        if (headers[h].toLowerCase().indexOf(patterns[p]) !== -1) return h;
+      }
+    }
+    return -1;
+  }
+  function parseMoney(s){
+    if (s==null) return NaN;
+    var v = parseFloat(String(s).replace(/[^0-9.\-]/g,""));
+    return isNaN(v) ? NaN : v;
+  }
+  function parseDate(s){
+    if (!s) return null;
+    var t = String(s).trim().replace(/\//g,"-");
+    var d = new Date(t);
+    if (isNaN(d.getTime())){
+      // Etsy style: "11/30/2026"
+      var m = t.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
+      if (m) d = new Date(+m[3], +m[1]-1, +m[2]);
+    }
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function rowsFromCSV(text, filename){
+    var grid = parseCSV(text);
+    if (grid.length < 2) return {rows:[], error:"データ行が見つかりませんでした。"};
+    var headers = grid[0].map(function(h){ return h.trim(); });
+    var lower = headers.join(" ").toLowerCase();
+
+    var iDate  = findCol(headers, ["created at","sale date","order date","paid at","date","日付","注文日"]);
+    var iItem  = findCol(headers, ["lineitem name","item name","item title","product","title","商品名","商品"]);
+    var iQty   = findCol(headers, ["lineitem quantity","quantity","qty","数量","個数"]);
+    var iPrice = findCol(headers, ["lineitem price","item price","price","単価","価格"]);
+    var iTotal = findCol(headers, ["total price","order value","lineitem total","total","合計","金額"]);
+    var iOrder = findCol(headers, ["order id","order number","name","注文番号"]);
+    var iChan  = findCol(headers, ["channel","sales channel","チャネル","販売先"]);
+
+    if (iDate===-1 || iItem===-1 || (iPrice===-1 && iTotal===-1)){
+      return {rows:[], error:"日付・商品名・金額の列が見つかりませんでした。「使い方」の列名の例をご確認ください。"};
+    }
+
+    // channel guess from file contents / name
+    var guess = null;
+    if (/etsy/i.test(filename) || lower.indexOf("sale date")!==-1 || lower.indexOf("item name")!==-1) guess = "Etsy";
+    if (/shopify/i.test(filename) || lower.indexOf("lineitem")!==-1 || lower.indexOf("created at")!==-1) guess = "Shopify";
+
+    var rows = [], skipped = 0;
+    for (var r=1;r<grid.length;r++){
+      var g = grid[r];
+      var date = parseDate(g[iDate]);
+      var item = (g[iItem]||"").trim();
+      if (!date || !item){ skipped++; continue; }
+      var qty = iQty>=0 ? parseFloat(String(g[iQty]).replace(/[^0-9.\-]/g,"")) : 1;
+      if (isNaN(qty) || qty<=0) qty = 1;
+      var unit = iPrice>=0 ? parseMoney(g[iPrice]) : NaN;
+      var total = iTotal>=0 ? parseMoney(g[iTotal]) : NaN;
+      var revenue;
+      if (!isNaN(unit)) revenue = unit*qty;
+      else if (!isNaN(total)) revenue = total;
+      else { skipped++; continue; }
+
+      var ch = guess || "Shopify";
+      if (iChan>=0){
+        var cv = String(g[iChan]||"");
+        if (/etsy/i.test(cv)) ch = "Etsy";
+        else if (/shopify/i.test(cv)) ch = "Shopify";
+      }
+      rows.push({
+        date:date, channel:ch, product:item, qty:qty, revenue:revenue,
+        orderId: iOrder>=0 ? String(g[iOrder]||"") : ""
+      });
+    }
+    if (!rows.length) return {rows:[], error:"読み取れる注文がありませんでした（"+skipped+"行をスキップ）。"};
+    return {rows:rows, skipped:skipped};
+  }
+
+  /* ============ filtering & aggregation ============ */
+  function filtered(){
+    var rows = state.rows;
+    if (state.channel !== "all") rows = rows.filter(function(r){ return r.channel===state.channel; });
+    if (state.period !== "all"){
+      var days = +state.period;
+      var max = rows.reduce(function(m,r){ return r.date>m?r.date:m; }, new Date(0));
+      var cutoff = new Date(max.getTime() - (days-1)*86400000);
+      cutoff.setHours(0,0,0,0);
+      rows = rows.filter(function(r){ return r.date>=cutoff; });
+    }
+    return rows;
+  }
+  function dayKey(d){
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+
+  /* ============ rendering ============ */
+  var $ = function(id){ return document.getElementById(id); };
+
+  function render(){
+    var rows = filtered();
+    var all = state.rows;
+
+    /* dataset bar */
+    var badge = $("datasetBadge");
+    badge.textContent = state.isSample ? "サンプルデータ表示中" : "あなたのCSVを表示中";
+    badge.className = "badge" + (state.isSample ? "" : " real");
+    if (all.length){
+      var dates = all.map(function(r){return r.date;});
+      var min = new Date(Math.min.apply(null,dates)), max = new Date(Math.max.apply(null,dates));
+      $("datasetInfo").textContent = state.datasetName + "：" + fmtNum(all.length) + "件の明細 ／ " +
+        min.getFullYear()+"/"+(min.getMonth()+1)+"/"+min.getDate() + " 〜 " +
+        max.getFullYear()+"/"+(max.getMonth()+1)+"/"+max.getDate();
+    } else {
+      $("datasetInfo").textContent = "データがありません。CSVを読み込んでください。";
+    }
+
+    /* hero mini (always full dataset, both channels) */
+    var sRev = all.filter(function(r){return r.channel==="Shopify";}).reduce(function(s,r){return s+r.revenue;},0);
+    var eRev = all.filter(function(r){return r.channel==="Etsy";}).reduce(function(s,r){return s+r.revenue;},0);
+    $("miniShopify").textContent = fmtJPY(sRev);
+    $("miniEtsy").textContent = fmtJPY(eRev);
+    $("miniTotal").textContent = fmtJPY(sRev+eRev);
+
+    /* KPIs */
+    var revenue = rows.reduce(function(s,r){return s+r.revenue;},0);
+    var orderKeys = {};
+    rows.forEach(function(r,i){ orderKeys[r.orderId || ("row"+i)] = 1; });
+    var orders = Object.keys(orderKeys).length;
+    var qtyTotal = rows.reduce(function(s,r){return s+r.qty;},0);
+    var prodSet = {};
+    rows.forEach(function(r){ prodSet[r.product]=1; });
+
+    $("kpiRevenue").textContent = fmtJPY(revenue);
+    var sh = rows.filter(function(r){return r.channel==="Shopify";}).reduce(function(s,r){return s+r.revenue;},0);
+    var et = rows.filter(function(r){return r.channel==="Etsy";}).reduce(function(s,r){return s+r.revenue;},0);
+    $("kpiRevenueSub").innerHTML = state.channel==="all"
+      ? "Shopify <b>"+fmtJPY(sh)+"</b> ／ Etsy <b>"+fmtJPY(et)+"</b>"
+      : state.channel + " のみ表示中";
+    $("kpiOrders").textContent = fmtNum(orders) + "件";
+    $("kpiOrdersSub").textContent = "明細は " + fmtNum(rows.length) + " 行";
+    $("kpiAov").textContent = orders ? fmtJPY(revenue/orders) : "¥0";
+    $("kpiProducts").textContent = fmtNum(Object.keys(prodSet).length) + "種類";
+    $("kpiQtySub").textContent = "販売点数は合計 " + fmtNum(qtyTotal) + " 点";
+
+    renderDaily(rows);
+    renderDonut(rows, revenue);
+    renderRank(rows);
+    renderInsights(rows, revenue);
+  }
+
+  function renderDaily(rows){
+    var box = $("dailyChart");
+    if (!rows.length){ box.innerHTML = '<div class="empty">表示できるデータがありません。</div>'; $("chartHint").textContent="—"; return; }
+    var byDay = {};
+    rows.forEach(function(r){ var k=dayKey(r.date); byDay[k]=(byDay[k]||0)+r.revenue; });
+    var keys = Object.keys(byDay).sort();
+    // fill missing days between min and max
+    var start = new Date(keys[0]), end = new Date(keys[keys.length-1]);
+    var days = [];
+    for (var d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+      var k = dayKey(d);
+      days.push({key:k, date:new Date(d), value:byDay[k]||0});
+    }
+    $("chartHint").textContent = days.length + "日間の売上です。棒の上に金額、横軸は日付です。";
+    var maxV = Math.max.apply(null, days.map(function(x){return x.value;})) || 1;
+    var W = 720, H = 240, padB = 26, padT = 24, padX = 6;
+    var bw = (W - padX*2) / days.length;
+    var parts = [];
+    // baseline
+    parts.push('<line x1="0" y1="'+(H-padB)+'" x2="'+W+'" y2="'+(H-padB)+'" stroke="var(--line)" stroke-width="1"/>');
+    var labelEvery = Math.ceil(days.length / 8);
+    days.forEach(function(x,i){
+      var h = Math.max(2, (x.value/maxV)*(H-padB-padT));
+      var x0 = padX + i*bw + Math.min(2, bw*0.14);
+      var w = Math.max(2, bw - Math.min(4, bw*0.28));
+      var y = H - padB - h;
+      var color = "var(--accent)";
+      parts.push('<rect x="'+x0.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2.5" fill="'+color+'" opacity="'+(x.value===maxV?1:0.72)+'"><title>'+x.key+"："+fmtJPY(x.value)+'</title></rect>');
+      if (i % labelEvery === 0 || i === days.length-1){
+        parts.push('<text class="axis-label" x="'+(padX+i*bw+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+(x.date.getMonth()+1)+"/"+x.date.getDate()+'</text>');
+      }
+      if (x.value === maxV && maxV>0){
+        parts.push('<text class="bar-val" x="'+(padX+i*bw+bw/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle">'+fmtJPY(x.value)+'</text>');
+      }
+    });
+    box.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="日別売上の棒グラフ">' + parts.join("") + "</svg>";
+  }
+
+  function renderDonut(rows, total){
+    var box = $("donutChart"), legend = $("channelLegend");
+    var sh = rows.filter(function(r){return r.channel==="Shopify";}).reduce(function(s,r){return s+r.revenue;},0);
+    var et = rows.filter(function(r){return r.channel==="Etsy";}).reduce(function(s,r){return s+r.revenue;},0);
+    var data = [
+      {name:"Shopify", value:sh, color:"var(--shopify)", cls:"s"},
+      {name:"Etsy", value:et, color:"var(--etsy)", cls:"e"}
+    ];
+    if (!total){
+      box.innerHTML = '<div class="empty">データなし</div>';
+      legend.innerHTML = "";
+      return;
+    }
+    var R=62, C=2*Math.PI*R, cx=80, cy=80;
+    var acc=0, arcs="";
+    data.forEach(function(d){
+      if (d.value<=0) return;
+      var frac = d.value/total;
+      var len = frac*C;
+      arcs += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+d.color+'" stroke-width="24" stroke-dasharray="'+Math.max(0,len-2.5)+' '+C+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 '+cx+' '+cy+')"><title>'+d.name+"："+fmtJPY(d.value)+'</title></circle>';
+      acc += len;
+    });
+    box.innerHTML = '<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="チャネル別売上の円グラフ">'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="var(--surface-2)" stroke-width="24"/>'+ arcs +
+      '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--ink)">合計</text>'+
+      '<text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">'+fmtJPY(total)+'</text></svg>';
+    legend.innerHTML = data.map(function(d){
+      var pct = total ? (d.value/total*100).toFixed(1) : "0.0";
+      return '<li><span class="dot '+d.cls+'"></span>'+d.name+'<span class="pct">'+pct+'%</span><span class="amt">'+fmtJPY(d.value)+'</span></li>';
+    }).join("");
+  }
+
+  function renderRank(rows){
+    var wrap = $("rankWrap");
+    if (!rows.length){ wrap.innerHTML = '<div class="empty">表示できるデータがありません。</div>'; return; }
+    var agg = {};
+    rows.forEach(function(r){
+      var k = r.channel + "|" + r.product;
+      if (!agg[k]) agg[k] = {product:r.product, channel:r.channel, revenue:0, qty:0, lines:0};
+      agg[k].revenue += r.revenue; agg[k].qty += r.qty; agg[k].lines++;
+    });
+    var list = Object.keys(agg).map(function(k){return agg[k];}).sort(function(a,b){return b.revenue-a.revenue;}).slice(0,10);
+    var html = '<table class="rank"><thead><tr><th style="width:44px">順位</th><th>商品</th><th>チャネル</th><th class="num">点数</th><th class="num">売上</th></tr></thead><tbody>';
+    list.forEach(function(p,i){
+      html += "<tr><td><span class='rank-no'>"+(i+1)+"</span></td>"+
+        "<td><b>"+escapeHtml(p.product)+"</b></td>"+
+        "<td><span class='chan-tag "+(p.channel==="Shopify"?"s":"e")+"'>"+p.channel+"</span></td>"+
+        "<td class='num' data-l='点数'>"+fmtNum(p.qty)+"</td>"+
+        "<td class='num' data-l='売上'><b>"+fmtJPY(p.revenue)+"</b></td></tr>";
+    });
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+  }
+
+  function renderInsights(rows, revenue){
+    var ul = $("insights");
+    if (!rows.length){ ul.innerHTML = "<li>データが読み込まれると、ここにポイントが表示されます。</li>"; return; }
+    var items = [];
+    // top product
+    var agg = {};
+    rows.forEach(function(r){ agg[r.product]=(agg[r.product]||0)+r.revenue; });
+    var top = Object.keys(agg).sort(function(a,b){return agg[b]-agg[a];})[0];
+    if (top && revenue>0){
+      items.push("一番の売れ筋は <b>"+escapeHtml(top)+"</b> で、売上の <b>"+(agg[top]/revenue*100).toFixed(1)+"%</b>（"+fmtJPY(agg[top])+"）を占めています。");
+    }
+    // best day
+    var byDay = {};
+    rows.forEach(function(r){ var k=dayKey(r.date); byDay[k]=(byDay[k]||0)+r.revenue; });
+    var bestDay = Object.keys(byDay).sort(function(a,b){return byDay[b]-byDay[a];})[0];
+    if (bestDay){
+      var bd = new Date(bestDay);
+      var dow = ["日","月","火","水","木","金","土"][bd.getDay()];
+      items.push("売上が一番大きかったのは <b>"+(bd.getMonth()+1)+"月"+bd.getDate()+"日（"+dow+"）</b> で、<b>"+fmtJPY(byDay[bestDay])+"</b> でした。");
+    }
+    // weekend share
+    var weRev=0, weDays={}, allDays={};
+    rows.forEach(function(r){
+      var k=dayKey(r.date); allDays[k]=1;
+      var g=r.date.getDay();
+      if (g===0||g===6){ weRev+=r.revenue; weDays[k]=1; }
+    });
+    if (revenue>0 && Object.keys(weDays).length){
+      items.push("週末（土日）の売上は全体の <b>"+(weRev/revenue*100).toFixed(1)+"%</b> です。週末に合わせた投稿やセールが効きやすい傾向があります。");
+    }
+    // channel leader
+    if (state.channel==="all"){
+      var sh = rows.filter(function(r){return r.channel==="Shopify";}).reduce(function(s,r){return s+r.revenue;},0);
+      var et = revenue - sh;
+      if (sh>0 && et>0){
+        var lead = sh>et ? "Shopify" : "Etsy";
+        items.push("チャネルでは <b>"+lead+"</b> がリードしています（"+fmtJPY(Math.max(sh,et))+"）。もう一方は "+fmtJPY(Math.min(sh,et))+" で、伸ばす余地があります。");
+      }
+    }
+    // avg items per order-line
+    var avgQty = rows.reduce(function(s,r){return s+r.qty;},0)/rows.length;
+    items.push("1明細あたりの平均点数は <b>"+avgQty.toFixed(2)+" 点</b> です。セット販売やまとめ買い特典でここを伸ばせます。");
+    ul.innerHTML = items.map(function(t){ return "<li>"+t+"</li>"; }).join("");
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ============ toast ============ */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  }
+
+  /* ============ events ============ */
+  function bindSeg(id, attr, key){
+    var seg = $(id);
+    seg.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      seg.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      state[key] = btn.getAttribute(attr);
+      render();
+    });
+  }
+  bindSeg("periodSeg","data-period","period");
+  bindSeg("channelSeg","data-channel","channel");
+
+  $("csvInput").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var res = rowsFromCSV(String(reader.result||""), file.name);
+        if (res.error){ toast(res.error); return; }
+        // If sample is showing, replace. If user data already loaded, append (second store).
+        if (state.isSample){
+          state.rows = res.rows;
+          state.isSample = false;
+          state.datasetName = file.name;
+        } else {
+          state.rows = state.rows.concat(res.rows);
+          state.datasetName += " ＋ " + file.name;
+        }
+        render();
+        toast(fmtNum(res.rows.length)+"件の明細を読み込みました。" + (res.skipped ? "（"+res.skipped+"行はスキップ）" : ""));
+      } catch(err){
+        toast("CSVの読み込みに失敗しました。ファイル形式をご確認ください。");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  function loadSample(scroll){
+    state.rows = buildSample();
+    state.isSample = true;
+    state.datasetName = "サンプル（手編み雑貨ショップ）";
+    render();
+    if (scroll) document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
+  }
+  $("resetSampleBtn").addEventListener("click", function(){ loadSample(false); toast("サンプルデータに戻しました。"); });
+  $("heroSampleBtn").addEventListener("click", function(){ loadSample(true); });
+
+  $("templateBtn").addEventListener("click", function(){
+    var csv = "日付,チャネル,商品名,数量,金額\n" +
+      "2026-11-28,Shopify,手編みニット帽（ベージュ）,1,4800\n" +
+      "2026-11-29,Etsy,あみぐるみ うさぎ,2,3600\n";
+    var blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "shopscope-template.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    toast("テンプレートCSVをダウンロードしました。");
+  });
+
+  /* init */
+  loadSample(false);
+})();
+</script>
+</body>
+</html>
