@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>ShopScope — Shopify × Etsy 売上分析</title>
+<title>ShopScope — Shopify × Etsy Sales Analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#f4f6f3;
@@ -49,11 +49,11 @@
   html{scroll-behavior:smooth}
   body{
     margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
     line-height:1.65;font-size:16px;
     -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.3;margin:0}
+  h1,h2,h3{font-family:"Inter",system-ui,sans-serif;line-height:1.3;margin:0}
   a{color:var(--accent)}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -66,7 +66,7 @@
     border-bottom:1px solid var(--line);
   }
   .nav{display:flex;align-items:center;gap:20px;padding:12px 0}
-  .brand{display:flex;align-items:center;gap:10px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:1.25rem;color:var(--ink);text-decoration:none}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Inter",system-ui,sans-serif;font-weight:900;font-size:1.25rem;color:var(--ink);text-decoration:none}
   .brand svg{flex:none}
   .nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
   .nav-links a{
@@ -245,15 +245,15 @@
 
 <header class="site">
   <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="ShopScope トップへ">
+    <a class="brand" href="#top" aria-label="ShopScope home">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="#0b6e4f" stroke-width="3.4"/><line x1="20.5" y1="20.5" x2="28" y2="28" stroke="#e05a1c" stroke-width="3.6" stroke-linecap="round"/><rect x="9.5" y="15.5" width="3" height="5" rx="1" fill="#0b6e4f"/><rect x="14" y="12" width="3" height="8" rx="1" fill="#0b6e4f"/></svg>
       ShopScope
     </a>
-    <nav class="nav-links" aria-label="ページ内メニュー">
-      <a href="#dashboard">分析画面</a>
-      <a href="#howto">使い方</a>
-      <a href="#connect">API接続ガイド</a>
-      <a href="#plans">料金プラン</a>
+    <nav class="nav-links" aria-label="Page menu">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#howto">How to use</a>
+      <a href="#connect">API setup guide</a>
+      <a href="#plans">Pricing</a>
     </nav>
   </div>
 </header>
@@ -264,19 +264,19 @@
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <h1>ShopifyとEtsyの売上を、<span class="hl">ひとつの画面</span>で見る。</h1>
-        <p class="lead">2つのストアを行き来して数字を合わせる作業は、もう終わりにしましょう。ShopScopeは、ShopifyとEtsyの注文データをまとめて、売上・注文件数・売れ筋商品を自動で集計する分析ツールです。</p>
+        <h1>See your Shopify and Etsy sales on <span class="hl">one screen</span>.</h1>
+        <p class="lead">Stop jumping between two stores to reconcile your numbers. ShopScope combines order data from Shopify and Etsy and automatically totals revenue, order counts, and best-selling products.</p>
         <div class="cta-row">
-          <a class="btn primary" href="#dashboard">分析画面を開く</a>
-          <button class="btn" type="button" id="heroSampleBtn">サンプルデータで試す</button>
+          <a class="btn primary" href="#dashboard">Open the dashboard</a>
+          <button class="btn" type="button" id="heroSampleBtn">Try the sample data</button>
         </div>
-        <p class="hero-note">いま開けるこの版では、各ストアから書き出したCSVファイルを読み込んで分析できます。読み込んだデータはこのブラウザの中だけで処理され、外部に送信されることはありません。</p>
+        <p class="hero-note">In this version, you can analyze your stores by importing CSV files exported from each store. Imported data is processed only in this browser and is never sent anywhere else.</p>
       </div>
-      <div class="hero-visual" aria-label="チャネル別売上のイメージ">
-        <h3>チャネル別売上（サンプル表示中）</h3>
+      <div class="hero-visual" aria-label="Sales by channel preview">
+        <h3>Sales by channel (sample data)</h3>
         <div class="mini-row"><span class="name"><span class="dot s"></span>Shopify</span><span class="val" id="miniShopify">—</span></div>
         <div class="mini-row"><span class="name"><span class="dot e"></span>Etsy</span><span class="val" id="miniEtsy">—</span></div>
-        <div class="mini-row"><span class="name">合計</span><span class="val" id="miniTotal">—</span></div>
+        <div class="mini-row"><span class="name">Total</span><span class="val" id="miniTotal">—</span></div>
       </div>
     </div>
   </div>
@@ -285,47 +285,47 @@
   <section class="block" id="dashboard">
     <div class="wrap">
       <div class="sec-head">
-        <h2>分析画面</h2>
-        <p>期間とチャネルを選ぶと、下の数字・グラフ・ランキングがすべて連動して変わります。自分のストアで試すには、Shopify / Etsy の管理画面から注文CSVを書き出して読み込んでください（形式は<a href="#howto">使い方</a>にあります）。</p>
+        <h2>Dashboard</h2>
+        <p>Choose a period and channel and the numbers, charts, and rankings below all update together. To try it with your own store, export an orders CSV from your Shopify / Etsy admin and import it (see <a href="#howto">How to use</a> for the format).</p>
       </div>
 
-      <div class="toolbar" role="group" aria-label="表示の切り替え">
-        <div class="seg" id="periodSeg" aria-label="期間">
-          <button type="button" data-period="all" aria-pressed="true">全期間</button>
-          <button type="button" data-period="30" aria-pressed="false">30日</button>
-          <button type="button" data-period="7" aria-pressed="false">7日</button>
+      <div class="toolbar" role="group" aria-label="Display options">
+        <div class="seg" id="periodSeg" aria-label="Period">
+          <button type="button" data-period="all" aria-pressed="true">All time</button>
+          <button type="button" data-period="30" aria-pressed="false">30 days</button>
+          <button type="button" data-period="7" aria-pressed="false">7 days</button>
         </div>
-        <div class="seg" id="channelSeg" aria-label="チャネル">
-          <button type="button" data-channel="all" aria-pressed="true">両方</button>
+        <div class="seg" id="channelSeg" aria-label="Channel">
+          <button type="button" data-channel="all" aria-pressed="true">Both</button>
           <button type="button" data-channel="Shopify" aria-pressed="false">Shopify</button>
           <button type="button" data-channel="Etsy" aria-pressed="false">Etsy</button>
         </div>
         <div class="spacer"></div>
-        <input type="file" id="csvInput" class="file-input" accept=".csv,text/csv" aria-label="CSVファイルを読み込む（ボタンでファイルを選択）" />
+        <input type="file" id="csvInput" class="file-input" accept=".csv,text/csv" aria-label="Import a CSV file (use the button to choose a file)" />
       </div>
 
       <div class="dataset-bar">
-        <span class="badge" id="datasetBadge">サンプルデータ表示中</span>
+        <span class="badge" id="datasetBadge">Showing sample data</span>
         <span id="datasetInfo">—</span>
-        <button class="link-btn" type="button" id="resetSampleBtn">サンプルに戻す</button>
+        <button class="link-btn" type="button" id="resetSampleBtn">Back to sample</button>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><div class="label">総売上</div><div class="value" id="kpiRevenue">—</div><div class="sub" id="kpiRevenueSub">—</div></div>
-        <div class="kpi"><div class="label">注文件数</div><div class="value" id="kpiOrders">—</div><div class="sub" id="kpiOrdersSub">—</div></div>
-        <div class="kpi"><div class="label">平均注文額</div><div class="value" id="kpiAov">—</div><div class="sub">1注文あたりの平均</div></div>
-        <div class="kpi"><div class="label">販売した商品数</div><div class="value" id="kpiProducts">—</div><div class="sub" id="kpiQtySub">—</div></div>
+        <div class="kpi"><div class="label">Total revenue</div><div class="value" id="kpiRevenue">—</div><div class="sub" id="kpiRevenueSub">—</div></div>
+        <div class="kpi"><div class="label">Orders</div><div class="value" id="kpiOrders">—</div><div class="sub" id="kpiOrdersSub">—</div></div>
+        <div class="kpi"><div class="label">Average order value</div><div class="value" id="kpiAov">—</div><div class="sub">Average per order</div></div>
+        <div class="kpi"><div class="label">Products sold</div><div class="value" id="kpiProducts">—</div><div class="sub" id="kpiQtySub">—</div></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>日別売上</h3>
+          <h3>Daily revenue</h3>
           <p class="hint" id="chartHint">—</p>
           <div class="chart-box" id="dailyChart"></div>
         </div>
         <div class="card">
-          <h3>チャネル別シェア</h3>
-          <p class="hint">売上の内訳です。</p>
+          <h3>Share by channel</h3>
+          <p class="hint">Revenue breakdown by channel.</p>
           <div class="donut-flex">
             <div id="donutChart"></div>
             <ul class="legend" id="channelLegend" style="flex:1;min-width:180px"></ul>
@@ -335,13 +335,13 @@
 
       <div class="grid-2">
         <div class="card">
-          <h3>商品ランキング（売上順・上位10件）</h3>
-          <p class="hint">どの商品が売上を作っているかが分かります。</p>
+          <h3>Top products (by revenue, top 10)</h3>
+          <p class="hint">See which products drive your revenue.</p>
           <div id="rankWrap"></div>
         </div>
         <div class="card">
-          <h3>読み取れたポイント</h3>
-          <p class="hint">表示中のデータから自動で計算しています。</p>
+          <h3>Key takeaways</h3>
+          <p class="hint">Calculated automatically from the data shown.</p>
           <ul class="insights" id="insights"></ul>
         </div>
       </div>
@@ -352,43 +352,43 @@
   <section class="block" id="howto">
     <div class="wrap">
       <div class="sec-head">
-        <h2>使い方 — CSVの書き出し方</h2>
-        <p>APIキーは不要です。各ストアの管理画面から注文データをCSVで書き出して、上の「CSVを読み込む」ボタンで選ぶだけです。ShopifyとEtsy、両方のファイルを1つずつ読み込むと合算されます。</p>
+        <h2>How to use — Exporting CSV files</h2>
+        <p>No API key needed. Just export your order data as a CSV from each store's admin and select it with the file input above. Import one file from Shopify and one from Etsy and they are combined.</p>
       </div>
       <div class="cards-2">
         <div class="guide-card">
           <h3><span class="dot s"></span>Shopify</h3>
           <ol>
-            <li>管理画面で「注文管理」を開く</li>
-            <li>右上の「エクスポート」を押す</li>
-            <li>期間を選んでCSVをダウンロード</li>
-            <li>ShopScopeでそのファイルを読み込む</li>
+            <li>Open Orders in your admin</li>
+            <li>Click Export at the top right</li>
+            <li>Choose a period and download the CSV</li>
+            <li>Import that file into ShopScope</li>
           </ol>
         </div>
         <div class="guide-card">
           <h3><span class="dot e"></span>Etsy</h3>
           <ol>
-            <li>Shop Managerで「Settings → Options」を開く</li>
-            <li>「Download Data」タブを選ぶ</li>
-            <li>「Orders」で月を選んでCSVをダウンロード</li>
-            <li>ShopScopeでそのファイルを読み込む</li>
+            <li>In Shop Manager, open Settings → Options</li>
+            <li>Select the Download Data tab</li>
+            <li>Under Orders, choose a month and download the CSV</li>
+            <li>Import that file into ShopScope</li>
           </ol>
         </div>
       </div>
       <div class="card" style="margin-top:14px">
-        <h3>読み込めるCSVの列</h3>
-        <p class="hint">Shopify / Etsy の標準の書き出し形式はそのまま読めます。自作のCSVでも、次の列があれば読み込めます。</p>
+        <h3>CSV columns you can import</h3>
+        <p class="hint">Standard exports from Shopify / Etsy work as-is. Your own CSV also works if it has these columns.</p>
         <table class="fmt-table">
-          <thead><tr><th>内容</th><th>認識する列名の例</th><th>必須</th></tr></thead>
+          <thead><tr><th>Field</th><th>Example column names recognized</th><th>Required</th></tr></thead>
           <tbody>
-            <tr><td>日付</td><td><code>Created at</code> / <code>Sale Date</code> / <code>日付</code></td><td>必須</td></tr>
-            <tr><td>商品名</td><td><code>Lineitem name</code> / <code>Item Name</code> / <code>商品名</code></td><td>必須</td></tr>
-            <tr><td>数量</td><td><code>Lineitem quantity</code> / <code>Quantity</code> / <code>数量</code></td><td>任意（なければ1）</td></tr>
-            <tr><td>金額</td><td><code>Lineitem price</code> / <code>Price</code> / <code>金額</code>（単価×数量で計算）</td><td>必須</td></tr>
-            <tr><td>チャネル</td><td><code>Channel</code> / <code>チャネル</code>（Shopify / Etsy）</td><td>任意（ファイル名や列の形から自動判定）</td></tr>
+            <tr><td>Date</td><td><code>Created at</code> / <code>Sale Date</code></td><td>Required</td></tr>
+            <tr><td>Product name</td><td><code>Lineitem name</code> / <code>Item Name</code></td><td>Required</td></tr>
+            <tr><td>Quantity</td><td><code>Lineitem quantity</code> / <code>Quantity</code></td><td>Optional (defaults to 1)</td></tr>
+            <tr><td>Amount</td><td><code>Lineitem price</code> / <code>Price</code> (unit price × quantity)</td><td>Required</td></tr>
+            <tr><td>Channel</td><td><code>Channel</code> (Shopify / Etsy)</td><td>Optional (auto-detected from the file name or column layout)</td></tr>
           </tbody>
         </table>
-        <p style="margin:14px 0 0"><button class="btn small" type="button" id="templateBtn">テンプレートCSVをダウンロード</button></p>
+        <p style="margin:14px 0 0"><button class="btn small" type="button" id="templateBtn">Download a template CSV</button></p>
       </div>
     </div>
   </section>
@@ -397,29 +397,29 @@
   <section class="block" id="connect">
     <div class="wrap">
       <div class="sec-head">
-        <h2>API接続ガイド（自動連携）</h2>
-        <p>CSVの読み込みに慣れたら、次はAPIで自動連携できます。ストアとShopScopeを一度つなげば、売上データが自動で取り込まれるようになります。接続に必要なものは次の通りです。</p>
+        <h2>API setup guide (automatic sync)</h2>
+        <p>Once you're comfortable importing CSVs, you can connect via API for automatic sync. Connect your store to ShopScope once and sales data is imported automatically. Here's what you need to connect.</p>
       </div>
       <div class="cards-2">
         <div class="guide-card">
-          <h3><span class="dot s"></span>Shopify とつなぐ</h3>
+          <h3><span class="dot s"></span>Connect Shopify</h3>
           <ol>
-            <li>管理画面「設定 → アプリと販売チャネル → アプリを開発」でカスタムアプリを作成</li>
-            <li>Admin APIの権限で <code>read_orders</code>（注文の読み取り）を許可</li>
-            <li>発行されたAPIアクセストークンをShopScopeの接続画面に入力</li>
+            <li>In your admin, create a custom app under Settings → Apps and sales channels → Develop apps</li>
+            <li>In the Admin API permissions, allow <code>read_orders</code> (read orders)</li>
+            <li>Enter the issued API access token on ShopScope's connection screen</li>
           </ol>
         </div>
         <div class="guide-card">
-          <h3><span class="dot e"></span>Etsy とつなぐ</h3>
+          <h3><span class="dot e"></span>Connect Etsy</h3>
           <ol>
-            <li>Etsy Developersでアプリを登録し、API Keyを取得</li>
-            <li>ショップの認可（OAuth）でShopScopeに読み取りを許可</li>
-            <li>接続画面でショップ名を選んで連携を完了</li>
+            <li>Register an app on Etsy Developers and get an API key</li>
+            <li>Authorize ShopScope to read your shop (OAuth)</li>
+            <li>On the connection screen, choose your shop name to finish the setup</li>
           </ol>
         </div>
       </div>
       <div class="steps-note">
-        自動連携は、ストアのAPIキーを安全に預かるサーバー側の仕組みとセットで提供します。このページ（無料サーバーで公開する静的版）ではCSV分析が使えます。自動連携版の提供が始まったら、このページでお知らせします。
+        Automatic sync is offered together with a server-side service that stores your store's API keys securely. This page (the static version hosted on a free server) supports CSV analysis. When the automatic-sync version launches, we'll announce it here.
       </div>
     </div>
   </section>
@@ -428,28 +428,28 @@
   <section class="block" id="plans">
     <div class="wrap">
       <div class="sec-head">
-        <h2>料金プラン</h2>
-        <p>まずは無料で、自分のストアの数字を見ることから始められます。</p>
+        <h2>Pricing</h2>
+        <p>Start free and see your own store's numbers.</p>
       </div>
       <div class="plans">
         <div class="plan">
-          <h3>フリー</h3>
-          <div class="price">¥0 <span>/ ずっと無料</span></div>
+          <h3>Free</h3>
+          <div class="price">$0 <span>/ free forever</span></div>
           <ul>
-            <li>CSV読み込みによる売上分析（このページ）</li>
-            <li>Shopify / Etsy の合算表示</li>
-            <li>商品ランキング・チャネル別シェア</li>
-            <li>期間フィルタ（7日 / 30日 / 全期間）</li>
+            <li>Sales analysis via CSV import (this page)</li>
+            <li>Combined Shopify / Etsy view</li>
+            <li>Product rankings and channel share</li>
+            <li>Period filters (7 days / 30 days / all time)</li>
           </ul>
         </div>
         <div class="plan pro">
-          <h3>プロ<span class="soon">提供準備中</span></h3>
-          <div class="price">未定 <span>/ 月</span></div>
+          <h3>Pro<span class="soon">Coming soon</span></h3>
+          <div class="price">TBD <span>/ month</span></div>
           <ul>
-            <li>API自動連携（CSV書き出しが不要に）</li>
-            <li>複数ストアの同時接続</li>
-            <li>週次レポートの自動作成</li>
-            <li>前月比・前年比の比較表示</li>
+            <li>Automatic API sync (no more CSV exports)</li>
+            <li>Connect multiple stores at once</li>
+            <li>Automatic weekly reports</li>
+            <li>Month-over-month and year-over-year comparisons</li>
           </ul>
         </div>
       </div>
@@ -460,8 +460,8 @@
 
 <footer class="site">
   <div class="wrap">
-    <span>ShopScope — Shopify × Etsy 売上分析ツール</span>
-    <span>データはお使いのブラウザ内でのみ処理されます</span>
+    <span>ShopScope — Shopify × Etsy sales analytics tool</span>
+    <span>Your data is processed only in your browser</span>
   </div>
 </footer>
 
@@ -474,16 +474,16 @@
   /* ============ state ============ */
   var state = {
     rows: [],            // {date:Date, channel:'Shopify'|'Etsy', product:string, qty:number, revenue:number, orderId:string}
-    datasetName: "サンプル",
+    datasetName: "Sample",
     isSample: true,
     period: "all",       // all | 30 | 7
     channel: "all"       // all | Shopify | Etsy
   };
 
   var fmtJPY = function(n){
-    return "¥" + Math.round(n).toLocaleString("ja-JP");
+    return "¥" + Math.round(n).toLocaleString("en-US");
   };
-  var fmtNum = function(n){ return Math.round(n).toLocaleString("ja-JP"); };
+  var fmtNum = function(n){ return Math.round(n).toLocaleString("en-US"); };
 
   /* ============ sample data (deterministic) ============ */
   function mulberry(seed){
@@ -497,16 +497,16 @@
   function buildSample(){
     var rnd = mulberry(20261130);
     var products = [
-      {name:"手編みニット帽（ベージュ）", price:4800, ch:"Shopify", w:9},
-      {name:"手編みニット帽（チャコール）", price:4800, ch:"Shopify", w:6},
-      {name:"あみぐるみ うさぎ", price:3600, ch:"Etsy", w:10},
-      {name:"あみぐるみ くま", price:3900, ch:"Etsy", w:7},
-      {name:"コットン糸のブランケット", price:12800, ch:"Shopify", w:4},
-      {name:"ベビーブランケット（パステル）", price:8900, ch:"Etsy", w:5},
-      {name:"編み図PDF：ニット帽", price:1200, ch:"Etsy", w:12},
-      {name:"編み図PDF：あみぐるみ基礎", price:1500, ch:"Shopify", w:8},
-      {name:"ハンドウォーマー", price:3200, ch:"Shopify", w:6},
-      {name:"モチーフ編みポーチ", price:2800, ch:"Etsy", w:7}
+      {name:"Hand-knit beanie (beige)", price:4800, ch:"Shopify", w:9},
+      {name:"Hand-knit beanie (charcoal)", price:4800, ch:"Shopify", w:6},
+      {name:"Amigurumi rabbit", price:3600, ch:"Etsy", w:10},
+      {name:"Amigurumi bear", price:3900, ch:"Etsy", w:7},
+      {name:"Cotton yarn blanket", price:12800, ch:"Shopify", w:4},
+      {name:"Baby blanket (pastel)", price:8900, ch:"Etsy", w:5},
+      {name:"Knitting pattern PDF: Beanie", price:1200, ch:"Etsy", w:12},
+      {name:"Knitting pattern PDF: Amigurumi basics", price:1500, ch:"Shopify", w:8},
+      {name:"Hand warmers", price:3200, ch:"Shopify", w:6},
+      {name:"Motif crochet pouch", price:2800, ch:"Etsy", w:7}
     ];
     var totalW = products.reduce(function(s,p){return s+p.w;},0);
     var rows = [];
@@ -584,7 +584,7 @@
 
   function rowsFromCSV(text, filename){
     var grid = parseCSV(text);
-    if (grid.length < 2) return {rows:[], error:"データ行が見つかりませんでした。"};
+    if (grid.length < 2) return {rows:[], error:"No data rows found."};
     var headers = grid[0].map(function(h){ return h.trim(); });
     var lower = headers.join(" ").toLowerCase();
 
@@ -597,7 +597,7 @@
     var iChan  = findCol(headers, ["channel","sales channel","チャネル","販売先"]);
 
     if (iDate===-1 || iItem===-1 || (iPrice===-1 && iTotal===-1)){
-      return {rows:[], error:"日付・商品名・金額の列が見つかりませんでした。「使い方」の列名の例をご確認ください。"};
+      return {rows:[], error:"Could not find the date, product name, and amount columns. See the example column names in How to use."};
     }
 
     // channel guess from file contents / name
@@ -631,7 +631,7 @@
         orderId: iOrder>=0 ? String(g[iOrder]||"") : ""
       });
     }
-    if (!rows.length) return {rows:[], error:"読み取れる注文がありませんでした（"+skipped+"行をスキップ）。"};
+    if (!rows.length) return {rows:[], error:"No readable orders found ("+skipped+" rows skipped)."};
     return {rows:rows, skipped:skipped};
   }
 
@@ -661,16 +661,16 @@
 
     /* dataset bar */
     var badge = $("datasetBadge");
-    badge.textContent = state.isSample ? "サンプルデータ表示中" : "あなたのCSVを表示中";
+    badge.textContent = state.isSample ? "Showing sample data" : "Showing your CSV";
     badge.className = "badge" + (state.isSample ? "" : " real");
     if (all.length){
       var dates = all.map(function(r){return r.date;});
       var min = new Date(Math.min.apply(null,dates)), max = new Date(Math.max.apply(null,dates));
-      $("datasetInfo").textContent = state.datasetName + "：" + fmtNum(all.length) + "件の明細 ／ " +
-        min.getFullYear()+"/"+(min.getMonth()+1)+"/"+min.getDate() + " 〜 " +
-        max.getFullYear()+"/"+(max.getMonth()+1)+"/"+max.getDate();
+      $("datasetInfo").textContent = state.datasetName + ": " + fmtNum(all.length) + " line items / " +
+        (min.getMonth()+1)+"/"+min.getDate()+"/"+min.getFullYear() + " – " +
+        (max.getMonth()+1)+"/"+max.getDate()+"/"+max.getFullYear();
     } else {
-      $("datasetInfo").textContent = "データがありません。CSVを読み込んでください。";
+      $("datasetInfo").textContent = "No data yet. Please import a CSV file.";
     }
 
     /* hero mini (always full dataset, both channels) */
@@ -693,13 +693,13 @@
     var sh = rows.filter(function(r){return r.channel==="Shopify";}).reduce(function(s,r){return s+r.revenue;},0);
     var et = rows.filter(function(r){return r.channel==="Etsy";}).reduce(function(s,r){return s+r.revenue;},0);
     $("kpiRevenueSub").innerHTML = state.channel==="all"
-      ? "Shopify <b>"+fmtJPY(sh)+"</b> ／ Etsy <b>"+fmtJPY(et)+"</b>"
-      : state.channel + " のみ表示中";
-    $("kpiOrders").textContent = fmtNum(orders) + "件";
-    $("kpiOrdersSub").textContent = "明細は " + fmtNum(rows.length) + " 行";
+      ? "Shopify <b>"+fmtJPY(sh)+"</b> / Etsy <b>"+fmtJPY(et)+"</b>"
+      : state.channel + " only";
+    $("kpiOrders").textContent = fmtNum(orders) + " orders";
+    $("kpiOrdersSub").textContent = fmtNum(rows.length) + " line items";
     $("kpiAov").textContent = orders ? fmtJPY(revenue/orders) : "¥0";
-    $("kpiProducts").textContent = fmtNum(Object.keys(prodSet).length) + "種類";
-    $("kpiQtySub").textContent = "販売点数は合計 " + fmtNum(qtyTotal) + " 点";
+    $("kpiProducts").textContent = fmtNum(Object.keys(prodSet).length) + " products";
+    $("kpiQtySub").textContent = "Total units sold: " + fmtNum(qtyTotal);
 
     renderDaily(rows);
     renderDonut(rows, revenue);
@@ -709,7 +709,7 @@
 
   function renderDaily(rows){
     var box = $("dailyChart");
-    if (!rows.length){ box.innerHTML = '<div class="empty">表示できるデータがありません。</div>'; $("chartHint").textContent="—"; return; }
+    if (!rows.length){ box.innerHTML = '<div class="empty">No data to display.</div>'; $("chartHint").textContent="—"; return; }
     var byDay = {};
     rows.forEach(function(r){ var k=dayKey(r.date); byDay[k]=(byDay[k]||0)+r.revenue; });
     var keys = Object.keys(byDay).sort();
@@ -720,7 +720,7 @@
       var k = dayKey(d);
       days.push({key:k, date:new Date(d), value:byDay[k]||0});
     }
-    $("chartHint").textContent = days.length + "日間の売上です。棒の上に金額、横軸は日付です。";
+    $("chartHint").textContent = "Revenue over " + days.length + " days. Amounts are shown above the bars; dates are on the horizontal axis.";
     var maxV = Math.max.apply(null, days.map(function(x){return x.value;})) || 1;
     var W = 720, H = 240, padB = 26, padT = 24, padX = 6;
     var bw = (W - padX*2) / days.length;
@@ -734,7 +734,7 @@
       var w = Math.max(2, bw - Math.min(4, bw*0.28));
       var y = H - padB - h;
       var color = "var(--accent)";
-      parts.push('<rect x="'+x0.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2.5" fill="'+color+'" opacity="'+(x.value===maxV?1:0.72)+'"><title>'+x.key+"："+fmtJPY(x.value)+'</title></rect>');
+      parts.push('<rect x="'+x0.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2.5" fill="'+color+'" opacity="'+(x.value===maxV?1:0.72)+'"><title>'+x.key+": "+fmtJPY(x.value)+'</title></rect>');
       if (i % labelEvery === 0 || i === days.length-1){
         parts.push('<text class="axis-label" x="'+(padX+i*bw+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+(x.date.getMonth()+1)+"/"+x.date.getDate()+'</text>');
       }
@@ -742,7 +742,7 @@
         parts.push('<text class="bar-val" x="'+(padX+i*bw+bw/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle">'+fmtJPY(x.value)+'</text>');
       }
     });
-    box.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="日別売上の棒グラフ">' + parts.join("") + "</svg>";
+    box.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart of daily revenue">' + parts.join("") + "</svg>";
   }
 
   function renderDonut(rows, total){
@@ -754,7 +754,7 @@
       {name:"Etsy", value:et, color:"var(--etsy)", cls:"e"}
     ];
     if (!total){
-      box.innerHTML = '<div class="empty">データなし</div>';
+      box.innerHTML = '<div class="empty">No data</div>';
       legend.innerHTML = "";
       return;
     }
@@ -764,12 +764,12 @@
       if (d.value<=0) return;
       var frac = d.value/total;
       var len = frac*C;
-      arcs += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+d.color+'" stroke-width="24" stroke-dasharray="'+Math.max(0,len-2.5)+' '+C+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 '+cx+' '+cy+')"><title>'+d.name+"："+fmtJPY(d.value)+'</title></circle>';
+      arcs += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+d.color+'" stroke-width="24" stroke-dasharray="'+Math.max(0,len-2.5)+' '+C+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 '+cx+' '+cy+')"><title>'+d.name+": "+fmtJPY(d.value)+'</title></circle>';
       acc += len;
     });
-    box.innerHTML = '<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="チャネル別売上の円グラフ">'+
+    box.innerHTML = '<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Donut chart of revenue by channel">'+
       '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="var(--surface-2)" stroke-width="24"/>'+ arcs +
-      '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--ink)">合計</text>'+
+      '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" style="font-size:13px;font-weight:900;fill:var(--ink)">Total</text>'+
       '<text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--muted)">'+fmtJPY(total)+'</text></svg>';
     legend.innerHTML = data.map(function(d){
       var pct = total ? (d.value/total*100).toFixed(1) : "0.0";
@@ -779,7 +779,7 @@
 
   function renderRank(rows){
     var wrap = $("rankWrap");
-    if (!rows.length){ wrap.innerHTML = '<div class="empty">表示できるデータがありません。</div>'; return; }
+    if (!rows.length){ wrap.innerHTML = '<div class="empty">No data to display.</div>'; return; }
     var agg = {};
     rows.forEach(function(r){
       var k = r.channel + "|" + r.product;
@@ -787,13 +787,13 @@
       agg[k].revenue += r.revenue; agg[k].qty += r.qty; agg[k].lines++;
     });
     var list = Object.keys(agg).map(function(k){return agg[k];}).sort(function(a,b){return b.revenue-a.revenue;}).slice(0,10);
-    var html = '<table class="rank"><thead><tr><th style="width:44px">順位</th><th>商品</th><th>チャネル</th><th class="num">点数</th><th class="num">売上</th></tr></thead><tbody>';
+    var html = '<table class="rank"><thead><tr><th style="width:44px">Rank</th><th>Product</th><th>Channel</th><th class="num">Units</th><th class="num">Revenue</th></tr></thead><tbody>';
     list.forEach(function(p,i){
       html += "<tr><td><span class='rank-no'>"+(i+1)+"</span></td>"+
         "<td><b>"+escapeHtml(p.product)+"</b></td>"+
         "<td><span class='chan-tag "+(p.channel==="Shopify"?"s":"e")+"'>"+p.channel+"</span></td>"+
-        "<td class='num' data-l='点数'>"+fmtNum(p.qty)+"</td>"+
-        "<td class='num' data-l='売上'><b>"+fmtJPY(p.revenue)+"</b></td></tr>";
+        "<td class='num' data-l='Units'>"+fmtNum(p.qty)+"</td>"+
+        "<td class='num' data-l='Revenue'><b>"+fmtJPY(p.revenue)+"</b></td></tr>";
     });
     html += "</tbody></table>";
     wrap.innerHTML = html;
@@ -801,14 +801,14 @@
 
   function renderInsights(rows, revenue){
     var ul = $("insights");
-    if (!rows.length){ ul.innerHTML = "<li>データが読み込まれると、ここにポイントが表示されます。</li>"; return; }
+    if (!rows.length){ ul.innerHTML = "<li>Key takeaways will appear here once data is loaded.</li>"; return; }
     var items = [];
     // top product
     var agg = {};
     rows.forEach(function(r){ agg[r.product]=(agg[r.product]||0)+r.revenue; });
     var top = Object.keys(agg).sort(function(a,b){return agg[b]-agg[a];})[0];
     if (top && revenue>0){
-      items.push("一番の売れ筋は <b>"+escapeHtml(top)+"</b> で、売上の <b>"+(agg[top]/revenue*100).toFixed(1)+"%</b>（"+fmtJPY(agg[top])+"）を占めています。");
+      items.push("The best seller is <b>"+escapeHtml(top)+"</b>, accounting for <b>"+(agg[top]/revenue*100).toFixed(1)+"%</b> ("+fmtJPY(agg[top])+") of revenue.");
     }
     // best day
     var byDay = {};
@@ -816,8 +816,8 @@
     var bestDay = Object.keys(byDay).sort(function(a,b){return byDay[b]-byDay[a];})[0];
     if (bestDay){
       var bd = new Date(bestDay);
-      var dow = ["日","月","火","水","木","金","土"][bd.getDay()];
-      items.push("売上が一番大きかったのは <b>"+(bd.getMonth()+1)+"月"+bd.getDate()+"日（"+dow+"）</b> で、<b>"+fmtJPY(byDay[bestDay])+"</b> でした。");
+      var dow = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][bd.getDay()];
+      items.push("The biggest sales day was <b>"+(bd.getMonth()+1)+"/"+bd.getDate()+" ("+dow+")</b>, with <b>"+fmtJPY(byDay[bestDay])+"</b>.");
     }
     // weekend share
     var weRev=0, weDays={}, allDays={};
@@ -827,7 +827,7 @@
       if (g===0||g===6){ weRev+=r.revenue; weDays[k]=1; }
     });
     if (revenue>0 && Object.keys(weDays).length){
-      items.push("週末（土日）の売上は全体の <b>"+(weRev/revenue*100).toFixed(1)+"%</b> です。週末に合わせた投稿やセールが効きやすい傾向があります。");
+      items.push("Weekend (Sat–Sun) revenue is <b>"+(weRev/revenue*100).toFixed(1)+"%</b> of the total. Posts and sales timed for the weekend tend to work well.");
     }
     // channel leader
     if (state.channel==="all"){
@@ -835,12 +835,12 @@
       var et = revenue - sh;
       if (sh>0 && et>0){
         var lead = sh>et ? "Shopify" : "Etsy";
-        items.push("チャネルでは <b>"+lead+"</b> がリードしています（"+fmtJPY(Math.max(sh,et))+"）。もう一方は "+fmtJPY(Math.min(sh,et))+" で、伸ばす余地があります。");
+        items.push("<b>"+lead+"</b> leads among channels ("+fmtJPY(Math.max(sh,et))+"). The other is at "+fmtJPY(Math.min(sh,et))+", so there is room to grow.");
       }
     }
     // avg items per order-line
     var avgQty = rows.reduce(function(s,r){return s+r.qty;},0)/rows.length;
-    items.push("1明細あたりの平均点数は <b>"+avgQty.toFixed(2)+" 点</b> です。セット販売やまとめ買い特典でここを伸ばせます。");
+    items.push("The average is <b>"+avgQty.toFixed(2)+" units</b> per line item. Bundles and bulk-buy perks can lift this.");
     ul.innerHTML = items.map(function(t){ return "<li>"+t+"</li>"; }).join("");
   }
 
@@ -890,12 +890,12 @@
           state.datasetName = file.name;
         } else {
           state.rows = state.rows.concat(res.rows);
-          state.datasetName += " ＋ " + file.name;
+          state.datasetName += " + " + file.name;
         }
         render();
-        toast(fmtNum(res.rows.length)+"件の明細を読み込みました。" + (res.skipped ? "（"+res.skipped+"行はスキップ）" : ""));
+        toast(fmtNum(res.rows.length)+" line items imported." + (res.skipped ? " ("+res.skipped+" rows skipped)" : ""));
       } catch(err){
-        toast("CSVの読み込みに失敗しました。ファイル形式をご確認ください。");
+        toast("Failed to import the CSV. Please check the file format.");
       }
       e.target.value = "";
     };
@@ -905,17 +905,17 @@
   function loadSample(scroll){
     state.rows = buildSample();
     state.isSample = true;
-    state.datasetName = "サンプル（手編み雑貨ショップ）";
+    state.datasetName = "Sample (handmade knit goods shop)";
     render();
     if (scroll) document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
   }
-  $("resetSampleBtn").addEventListener("click", function(){ loadSample(false); toast("サンプルデータに戻しました。"); });
+  $("resetSampleBtn").addEventListener("click", function(){ loadSample(false); toast("Back to sample data."); });
   $("heroSampleBtn").addEventListener("click", function(){ loadSample(true); });
 
   $("templateBtn").addEventListener("click", function(){
-    var csv = "日付,チャネル,商品名,数量,金額\n" +
-      "2026-11-28,Shopify,手編みニット帽（ベージュ）,1,4800\n" +
-      "2026-11-29,Etsy,あみぐるみ うさぎ,2,3600\n";
+    var csv = "Date,Channel,Product,Quantity,Price\n" +
+      "2026-11-28,Shopify,Hand-knit beanie (beige),1,4800\n" +
+      "2026-11-29,Etsy,Amigurumi rabbit,2,3600\n";
     var blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"});
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -923,7 +923,7 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
-    toast("テンプレートCSVをダウンロードしました。");
+    toast("Template CSV downloaded.");
   });
 
   /* init */
